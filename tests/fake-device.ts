@@ -1,0 +1,11 @@
+export const phone = { raw: null as number | null, listening: false, gps: false, problem: null as any, steps: true, failStart: false };
+export const onLocations = () => {};
+export const startSteps = () => (phone.listening = true);
+export const stopSteps = () => { phone.listening = false; };
+export const readSteps = () => (phone.listening ? phone.raw : null);
+export const askForLocation = async () => phone.problem;
+export const askForExtras = async () => {};
+export const canCountSteps = async () => phone.steps;
+export const startLocation = async () => { if (phone.failStart) throw new Error('no gps'); phone.gps = true; };
+export const stopLocation = async () => { phone.gps = false; };
+export const locationRunning = async () => phone.gps;
