@@ -5,7 +5,7 @@ import * as db from './db';
 import { syncSteps } from './recorder';
 import { RouteMap } from './RouteMap';
 import { color, font, gutter } from './theme';
-import { activeMs, clock, count, km, pace, toSegments, type Point, type Walk } from './track';
+import { activeMs, clock, count, miles, pace, toSegments, type Point, type Walk } from './track';
 import { Button, Figure, Stat, Txt } from './ui';
 
 type Props = { onPause: () => void; onResume: () => void; onFinish: () => void; busy: boolean; notice: React.ReactNode };
@@ -45,8 +45,8 @@ export function Live({ onPause, onResume, onFinish, busy, notice }: Props) {
       <View style={[styles.panel, { paddingBottom: safe.bottom + 16 }]}>
         <View style={styles.stats}>
           <Stat value={walk.steps === null ? '–' : count(walk.steps)} label="Steps" />
-          <Stat value={km(walk.distance_m)} label="Km" />
-          <Stat value={pace(ms, walk.distance_m)} label="Min per km" />
+          <Stat value={miles(walk.distance_m)} label="Miles" />
+          <Stat value={pace(ms, walk.distance_m)} label="Min per mile" />
         </View>
         {walk.steps === null && (
           <Txt style={styles.hint}>Steps are off. Allow Physical activity for Trod in your phone settings to count them next time.</Txt>

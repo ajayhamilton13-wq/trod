@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as db from './db';
 import { RouteMap } from './RouteMap';
 import { color, gutter } from './theme';
-import { clock, count, dayName, km, pace, timeOfDay, toSegments } from './track';
+import { clock, count, dayName, miles, pace, timeOfDay, toSegments } from './track';
 import { Button, Figure, Stat, Txt } from './ui';
 
 export function Detail({ id, onBack, onDelete }: { id: number; onBack: () => void; onDelete: () => void }) {
@@ -24,11 +24,11 @@ export function Detail({ id, onBack, onDelete }: { id: number; onBack: () => voi
       </View>
       <View style={[styles.panel, { paddingBottom: safe.bottom + 16 }]}>
         <Txt style={{ color: color.muted }}>{dayName(walk.started_at, Date.now())}, {timeOfDay(walk.started_at)}</Txt>
-        <Figure size={52} accessibilityRole="header">{km(walk.distance_m)} km</Figure>
+        <Figure size={52} accessibilityRole="header">{miles(walk.distance_m)} miles</Figure>
         <View style={styles.stats}>
           <Stat value={walk.steps === null ? '–' : count(walk.steps)} label="Steps" />
           <Stat value={clock(walk.active_ms)} label="Time" />
-          <Stat value={pace(walk.active_ms, walk.distance_m)} label="Min per km" />
+          <Stat value={pace(walk.active_ms, walk.distance_m)} label="Min per mile" />
         </View>
         {asking && <Txt style={{ marginBottom: 12 }}>Delete this walk? You can't undo this.</Txt>}
         <View style={styles.actions}>

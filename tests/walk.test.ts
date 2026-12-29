@@ -143,7 +143,9 @@ test('formatting', () => {
   assert.equal(T.duration(5_400_000), '1 h 30 min');
   assert.equal(T.count(1234567), '1,234,567');
   assert.equal(T.count(950), '950');
-  assert.equal(T.pace(600_000, 1000), '10:00');
+  assert.equal(T.pace(1_200_000, 1609.344), '20:00');
+  assert.equal(T.miles(1609.344), '1.00');
+  assert.equal(T.miles(5000), '3.11');
   assert.equal(T.pace(600_000, 10), '–');
   assert.equal(T.dayName(T0 - 86400000, T0), 'Yesterday');
   assert.equal(new Date(T.weekStart(T0 + 6 * 86400000)).getTime(), new Date(2026, 11, 28).getTime());

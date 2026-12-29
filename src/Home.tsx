@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import * as db from './db';
 import { color, font, gutter } from './theme';
-import { count, dayName, duration, km, routePath, timeOfDay, weekTotals, type Walk } from './track';
+import { count, dayName, duration, miles, routePath, timeOfDay, weekTotals, type Walk } from './track';
 import { Button, Figure, Press, Txt } from './ui';
 
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -15,7 +15,7 @@ const GROUND = 200;
 function Lights({ days, today }: { days: number[]; today: number }) {
   const { width } = useWindowDimensions();
   const most = Math.max(...days, 1);
-  const spoken = days.map((m, i) => (m ? `${NAMES[i]} ${km(m)} km` : '')).filter(Boolean).join(', ');
+  const spoken = days.map((m, i) => (m ? `${NAMES[i]} ${miles(m)} miles` : '')).filter(Boolean).join(', ');
   const lights = days.map((m, i) => ({ x: 31 + i * 51, top: m ? 106 - (m / most) * 66 : 122, lit: m > 0 }));
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={spoken || 'No walks yet this week'}>
@@ -40,7 +40,7 @@ function Lights({ days, today }: { days: number[]; today: number }) {
 function Week({ walks, now }: { walks: Walk[]; now: number }) {
   const week = weekTotals(walks, now);
   const { width } = useWindowDimensions();
-  const headline = Math.min(36, width * 0.092); // keeps the sentence on two lines on small phones
+  const headline = Math.min(36, width * 0.086); // keeps the sentence on two lines on small phones
   const summary = week.steps === null ? `Walking for ${duration(week.ms)}` : `${count(week.steps)} steps in ${duration(week.ms)}`;
   return (
     <View style={styles.week}>
@@ -48,7 +48,7 @@ function Week({ walks, now }: { walks: Walk[]; now: number }) {
         {week.ms === 0 ? (
           <Figure size={headline} accessibilityRole="header">No walks yet{'\n'}this week</Figure>
         ) : (
-          <Figure size={headline} accessibilityRole="header">You walked{'\n'}{km(week.metres)} km this week</Figure>
+          <Figure size={headline} accessibilityRole="header">You walked{'\n'}{miles(week.metres)} miles this week</Figure>
         )}
         <Txt style={styles.summary}>{week.ms === 0 ? 'Each day you walk lights up a streetlight.' : summary}</Txt>
       </View>
@@ -62,7 +62,7 @@ const Row = memo(function Row({ walk, now, onOpen }: { walk: Walk; now: number; 
   const when = `${dayName(walk.started_at, now)}, ${timeOfDay(walk.started_at)}`;
   const detail = `${duration(walk.active_ms)}${walk.steps === null ? '' : `, ${count(walk.steps)} steps`}`;
   return (
-    <Press onPress={() => onOpen(walk.id)} accessibilityLabel={`${when}. ${km(walk.distance_m)} km, ${detail}`} style={styles.row}>
+    <Press onPress={() => onOpen(walk.id)} accessibilityLabel={`${when}. ${miles(walk.distance_m)} miles, ${detail}`} style={styles.row}>
       <Svg width={48} height={48}>
         <Path d={path || 'M24 24h.01'} stroke={color.lamp} strokeWidth={path ? 3.5 : 9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </Svg>
@@ -70,7 +70,7 @@ const Row = memo(function Row({ walk, now, onOpen }: { walk: Walk; now: number; 
         <Txt style={{ fontFamily: font.bold, fontSize: 17 }}>{when}</Txt>
         <Txt style={{ color: color.muted }}>{detail}</Txt>
       </View>
-      <Figure size={20}>{km(walk.distance_m)} km</Figure>
+      <Figure size={20}>{miles(walk.distance_m)} mi</Figure>
     </Press>
   );
 });

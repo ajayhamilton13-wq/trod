@@ -115,13 +115,14 @@ export function duration(ms: number) {
   return m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
 }
 
-export const km = (m: number) => (m / 1000).toFixed(2);
+const METRES_PER_MILE = 1609.344;
+export const miles = (m: number) => (m / METRES_PER_MILE).toFixed(2);
 export const count = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
 
-/** Minutes per km, or a dash until there's enough distance to mean anything. */
+/** Minutes per mile, or a dash until there's enough distance to mean anything. */
 export function pace(ms: number, metres: number) {
   if (metres < 50) return '–';
-  const s = Math.round(ms / metres);
+  const s = Math.round((ms / 1000 / metres) * METRES_PER_MILE);
   if (s >= 3600) return '–';
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
