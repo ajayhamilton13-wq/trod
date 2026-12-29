@@ -1,18 +1,18 @@
 export const color = {
-  paper: '#F4F8F6',
-  mist: '#DCE8E3',
-  ink: '#12312E',
-  muted: '#4A635F',
-  onInkMuted: '#B4CBC5',
-  route: '#C2114B', // only for the route and the main button
-  routeDown: '#9E0C3C',
-  white: '#FFFFFF',
+  night: '#0C1E3A', // page background
+  dusk: '#142C50', // raised areas and the map
+  roof: '#1C3963',
+  line: '#28446F',
+  post: '#8FA6CC',
+  text: '#F1F5FC',
+  muted: '#BFCEE8',
+  lamp: '#FFC368', // only for the route, lit days and the main button
 };
 
 export const font = {
-  body: 'Barlow_500Medium',
-  bold: 'Barlow_600SemiBold',
-  figure: 'BarlowCondensed_600SemiBold',
+  body: 'RedHatDisplay_500Medium',
+  bold: 'RedHatDisplay_700Bold',
+  figure: 'RedHatDisplay_800ExtraBold',
 };
 
-export const gutter = 20;
+export const gutter = 24;

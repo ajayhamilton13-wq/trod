@@ -21,12 +21,12 @@ export function Txt({ style, ...rest }: TextProps) {
   return <Text style={[styles.text, style]} {...rest} />;
 }
 
-/** Condensed road-sign figures with fixed-width digits, so numbers don't jiggle as they change. */
+/** Heavy figures with fixed-width digits, so numbers don't jiggle as they change. */
 export function Figure({ size, style, ...rest }: TextProps & { size: number }) {
   return (
     <Text
       maxFontSizeMultiplier={1.25}
-      style={[styles.figure, { fontSize: size, lineHeight: Math.round(size * 1.08) }, style]}
+      style={[styles.figure, { fontSize: size, lineHeight: Math.round(size * 1.12) }, style]}
       {...rest}
     />
   );
@@ -57,7 +57,7 @@ export function Button({ label, onPress, kind = 'main', busy = false, style }: B
 }
 
 const buttonText: Record<string, TextStyle> = {
-  main: { color: color.white }, light: { color: color.ink }, plain: { color: color.ink },
+  main: { color: color.night }, light: { color: color.night }, plain: { color: color.text },
 };
 
 /** Says what's wrong and how to fix it. Shakes once so it isn't missed. */
@@ -74,7 +74,7 @@ export function Problem({ text, action, onAction }: { text: string; action?: str
   }, [text, reduced, x]);
   return (
     <Animated.View accessibilityRole="alert" style={[styles.problem, { transform: [{ translateX: x }] }]}>
-      <Txt style={{ color: color.ink }}>{text}</Txt>
+      <Txt>{text}</Txt>
       {action && onAction && (
         <Press onPress={onAction} hitSlop={8} style={styles.problemAction}>
           <Text style={styles.problemActionText}>{action}</Text>
@@ -84,24 +84,24 @@ export function Problem({ text, action, onAction }: { text: string; action?: str
   );
 }
 
-export function Stat({ value, label, onInk = false, size = 34 }: { value: string; label: string; onInk?: boolean; size?: number }) {
+export function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flex: 1 }}>
-      <Figure size={size} numberOfLines={1} adjustsFontSizeToFit style={{ color: onInk ? color.white : color.ink }}>{value}</Figure>
-      <Txt style={{ color: onInk ? color.onInkMuted : color.muted, fontSize: 15 }}>{label}</Txt>
+      <Figure size={30} numberOfLines={1} adjustsFontSizeToFit>{value}</Figure>
+      <Txt style={{ color: color.muted }}>{label}</Txt>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  text: { fontFamily: font.body, fontSize: 16, lineHeight: 22, color: color.ink },
-  figure: { fontFamily: font.figure, color: color.ink, fontVariant: ['tabular-nums'] },
-  button: { minHeight: 60, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  main: { backgroundColor: color.route },
-  light: { backgroundColor: color.white },
-  plain: { backgroundColor: color.mist },
+  text: { fontFamily: font.body, fontSize: 16, lineHeight: 22, color: color.text },
+  figure: { fontFamily: font.figure, color: color.text, letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  button: { minHeight: 64, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  main: { backgroundColor: color.lamp },
+  light: { backgroundColor: color.text },
+  plain: { backgroundColor: color.roof },
   buttonText: { fontFamily: font.bold, fontSize: 19, lineHeight: 25, textAlign: 'center' },
-  problem: { backgroundColor: color.white, borderRadius: 10, padding: 14, marginBottom: 12 },
+  problem: { backgroundColor: color.roof, borderRadius: 12, padding: 14, marginBottom: 12 },
   problemAction: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
-  problemActionText: { fontFamily: font.bold, fontSize: 16, color: color.route, textDecorationLine: 'underline' },
+  problemActionText: { fontFamily: font.bold, fontSize: 16, color: color.lamp, textDecorationLine: 'underline' },
 });

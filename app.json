@@ -5,14 +5,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "backgroundColor": "#F4F8F6",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0C1E3A",
     "platforms": ["android", "web"],
     "android": {
       "package": "com.dornel.trod",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#12312E",
+        "backgroundColor": "#0C1E3A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -22,7 +22,7 @@
     "web": { "favicon": "./assets/favicon.png" },
     "plugins": [
       ["expo-location", { "isAndroidForegroundServiceEnabled": true, "androidForegroundServiceIcon": "./assets/notification-icon.png" }],
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#12312E" }],
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#0C1E3A" }],
       "expo-sqlite",
       "expo-font"
     ]

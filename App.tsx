@@ -1,6 +1,6 @@
-import { Barlow_500Medium } from '@expo-google-fonts/barlow/500Medium';
-import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
-import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
+import { RedHatDisplay_500Medium } from '@expo-google-fonts/red-hat-display/500Medium';
+import { RedHatDisplay_700Bold } from '@expo-google-fonts/red-hat-display/700Bold';
+import { RedHatDisplay_800ExtraBold } from '@expo-google-fonts/red-hat-display/800ExtraBold';
 import { useFonts } from 'expo-font';
 import * as Haptics from 'expo-haptics';
 import * as SplashScreen from 'expo-splash-screen';
@@ -29,7 +29,7 @@ const PROBLEMS: Record<StartProblem, Message> = {
 };
 
 export default function App() {
-  const [fontsReady, fontError] = useFonts({ Barlow_500Medium, Barlow_600SemiBold, BarlowCondensed_600SemiBold });
+  const [fontsReady, fontError] = useFonts({ RedHatDisplay_500Medium, RedHatDisplay_700Bold, RedHatDisplay_800ExtraBold });
   const [screen, setScreen] = useState<Screen>(() => (db.activeWalk() ? { name: 'live' } : { name: 'home' }));
   const [walks, setWalks] = useState(() => db.finishedWalks());
   const [busy, setBusy] = useState(false);
@@ -107,8 +107,8 @@ export default function App() {
   );
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <View style={{ flex: 1, backgroundColor: screen.name === 'live' ? color.ink : color.paper, overflow: 'hidden' }}>
+      <StatusBar style="light" />
+      <View style={{ flex: 1, backgroundColor: color.night, overflow: 'hidden' }}>
         <Animated.View style={{ flex: 1, transform: [{ translateX: slide }] }}>
           {screen.name === 'home' && (
             <Home walks={walks} busy={busy} notice={notice} onStart={onStart} onOpen={(id) => go({ name: 'detail', id }, 1)} />

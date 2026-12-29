@@ -12,10 +12,10 @@ export function Detail({ id, onBack, onDelete }: { id: number; onBack: () => voi
   const walk = useMemo(() => db.getWalk(id), [id]);
   const segments = useMemo(() => toSegments(db.pointsOf(id)), [id]);
   const [asking, setAsking] = useState(false);
-  if (!walk) return <View style={{ flex: 1, backgroundColor: color.paper }} />;
+  if (!walk) return <View style={{ flex: 1, backgroundColor: color.night }} />;
   return (
-    <View style={{ flex: 1, backgroundColor: color.paper }}>
-      <View style={{ flex: 1, backgroundColor: color.mist }}>
+    <View style={{ flex: 1, backgroundColor: color.night }}>
+      <View style={{ flex: 1, backgroundColor: color.dusk }}>
         {segments.length ? (
           <RouteMap segments={segments} />
         ) : (
@@ -24,13 +24,13 @@ export function Detail({ id, onBack, onDelete }: { id: number; onBack: () => voi
       </View>
       <View style={[styles.panel, { paddingBottom: safe.bottom + 16 }]}>
         <Txt style={{ color: color.muted }}>{dayName(walk.started_at, Date.now())}, {timeOfDay(walk.started_at)}</Txt>
-        <Figure size={60} accessibilityRole="header">{km(walk.distance_m)} km</Figure>
+        <Figure size={52} accessibilityRole="header">{km(walk.distance_m)} km</Figure>
         <View style={styles.stats}>
           <Stat value={walk.steps === null ? '–' : count(walk.steps)} label="Steps" />
           <Stat value={clock(walk.active_ms)} label="Time" />
           <Stat value={pace(walk.active_ms, walk.distance_m)} label="Min per km" />
         </View>
-        {asking && <Txt style={{ marginBottom: 12 }}>Delete this walk and its route? You can't undo this.</Txt>}
+        {asking && <Txt style={{ marginBottom: 12 }}>Delete this walk? You can't undo this.</Txt>}
         <View style={styles.actions}>
           <Button kind="plain" label={asking ? 'Keep walk' : 'Delete'} onPress={() => setAsking(!asking)} style={{ flex: 1 }} />
           <Button label={asking ? 'Delete walk' : 'Done'} onPress={asking ? onDelete : onBack} style={{ flex: asking ? 1 : 2 }} />

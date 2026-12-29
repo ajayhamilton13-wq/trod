@@ -39,4 +39,4 @@ export function RouteMap({ segments, live = false }: RouteMapProps) {
   );
 }
 
-const styles = StyleSheet.create({ map: { flex: 1, backgroundColor: color.mist } });
+const styles = StyleSheet.create({ map: { flex: 1, backgroundColor: color.dusk } });

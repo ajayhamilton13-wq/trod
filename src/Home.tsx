@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import * as db from './db';
 import { color, font, gutter } from './theme';
 import { count, dayName, duration, km, routePath, timeOfDay, weekTotals, type Walk } from './track';
@@ -9,47 +9,68 @@ import { Button, Figure, Press, Txt } from './ui';
 
 const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const BAR = 76;
+const GROUND = 200;
+
+/** One streetlight a day. Days with a walk are lit, and the longer the walk, the taller the light. */
+function Lights({ days, today }: { days: number[]; today: number }) {
+  const { width } = useWindowDimensions();
+  const most = Math.max(...days, 1);
+  const spoken = days.map((m, i) => (m ? `${NAMES[i]} ${km(m)} km` : '')).filter(Boolean).join(', ');
+  const lights = days.map((m, i) => ({ x: 31 + i * 51, top: m ? 106 - (m / most) * 66 : 122, lit: m > 0 }));
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={spoken || 'No walks yet this week'}>
+      <Svg width={width} height={(width * 236) / 390} viewBox="0 0 390 236">
+        <Path fill={color.roof} d="M0 200V184H38V164H82V188H140V172H178V190H236V160H284V184H330V170H390V200Z" />
+        {lights.map(({ x, top, lit }) => lit && (
+          <Path key={x} fill={color.lamp} opacity={0.28} d={`M${x + 17} ${top + 8}L${x - 10} ${GROUND}H${x + 45}Z`} />
+        ))}
+        <Rect x={0} y={GROUND} width={390} height={36} fill={color.night} />
+        {lights.map(({ x, top, lit }, i) => (
+          <G key={x}>
+            <Path fill="none" stroke={color.post} strokeWidth={4} strokeLinecap="round" d={`M${x} ${GROUND - 2}V${top + 6}Q${x} ${top - 2} ${x + 16} ${top}`} />
+            <Circle cx={x + 18} cy={top + 4} r={lit ? 9 : 6} fill={lit ? color.lamp : color.dusk} stroke={lit ? color.lamp : color.post} strokeWidth={lit ? 0 : 3} />
+            <SvgText x={x + 8} y={224} textAnchor="middle" fontFamily={font.bold} fontSize={16} fill={i === today ? color.lamp : color.text}>{LETTERS[i]}</SvgText>
+          </G>
+        ))}
+      </Svg>
+    </View>
+  );
+}
 
 function Week({ walks, now }: { walks: Walk[]; now: number }) {
   const week = weekTotals(walks, now);
-  const most = Math.max(...week.days, 1);
-  const today = (new Date(now).getDay() + 6) % 7;
-  const spoken = week.days.map((m, i) => (m ? `${NAMES[i]} ${km(m)} km` : '')).filter(Boolean).join(', ');
+  const { width } = useWindowDimensions();
+  const headline = Math.min(36, width * 0.092); // keeps the sentence on two lines on small phones
+  const summary = week.steps === null ? `Walking for ${duration(week.ms)}` : `${count(week.steps)} steps in ${duration(week.ms)}`;
   return (
     <View style={styles.week}>
-      <Figure size={50} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">{km(week.metres)} km this week</Figure>
-      <Txt style={{ color: color.muted }}>
-        {week.ms === 0
-          ? 'No walks yet this week.'
-          : `${week.steps === null ? 'Walking' : `${count(week.steps)} steps`} ${week.steps === null ? 'for' : 'in'} ${duration(week.ms)}`}
-      </Txt>
-      <View accessible accessibilityLabel={spoken || 'No distance this week'} style={styles.bars}>
-        {week.days.map((m, i) => (
-          <View key={i} style={styles.day}>
-            <View style={[styles.bar, { height: m ? Math.max(6, (m / most) * BAR) : 3, backgroundColor: m ? color.ink : color.mist }]} />
-            <Txt style={[styles.letter, i === today && { color: color.ink, fontFamily: font.bold }]}>{LETTERS[i]}</Txt>
-          </View>
-        ))}
+      <View style={{ paddingHorizontal: gutter }}>
+        {week.ms === 0 ? (
+          <Figure size={headline} accessibilityRole="header">No walks yet{'\n'}this week</Figure>
+        ) : (
+          <Figure size={headline} accessibilityRole="header">You walked{'\n'}{km(week.metres)} km this week</Figure>
+        )}
+        <Txt style={styles.summary}>{week.ms === 0 ? 'Each day you walk lights up a streetlight.' : summary}</Txt>
       </View>
+      <Lights days={week.days} today={(new Date(now).getDay() + 6) % 7} />
     </View>
   );
 }
 
 const Row = memo(function Row({ walk, now, onOpen }: { walk: Walk; now: number; onOpen: (id: number) => void }) {
-  const path = useMemo(() => routePath(db.pointsOf(walk.id), 64), [walk.id]);
+  const path = useMemo(() => routePath(db.pointsOf(walk.id), 48), [walk.id]);
   const when = `${dayName(walk.started_at, now)}, ${timeOfDay(walk.started_at)}`;
   const detail = `${duration(walk.active_ms)}${walk.steps === null ? '' : `, ${count(walk.steps)} steps`}`;
   return (
     <Press onPress={() => onOpen(walk.id)} accessibilityLabel={`${when}. ${km(walk.distance_m)} km, ${detail}`} style={styles.row}>
-      <Svg width={64} height={64}>
-        <Path d={path || 'M32 32h.01'} stroke={color.route} strokeWidth={path ? 3.5 : 9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Svg width={48} height={48}>
+        <Path d={path || 'M24 24h.01'} stroke={color.lamp} strokeWidth={path ? 3.5 : 9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </Svg>
       <View style={{ flex: 1 }}>
         <Txt style={{ fontFamily: font.bold, fontSize: 17 }}>{when}</Txt>
         <Txt style={{ color: color.muted }}>{detail}</Txt>
       </View>
-      <Figure size={28}>{km(walk.distance_m)} km</Figure>
+      <Figure size={20}>{km(walk.distance_m)} km</Figure>
     </Press>
   );
 });
@@ -60,7 +81,7 @@ export function Home({ walks, onOpen, onStart, busy, notice }: Props) {
   const safe = useSafeAreaInsets();
   const now = Date.now();
   return (
-    <View style={{ flex: 1, backgroundColor: color.paper }}>
+    <View style={{ flex: 1, backgroundColor: color.night }}>
       <FlatList
         data={walks}
         keyExtractor={(w) => String(w.id)}
@@ -69,7 +90,9 @@ export function Home({ walks, onOpen, onStart, busy, notice }: Props) {
         ListEmptyComponent={
           <Txt style={styles.empty}>Press Start walk and put your phone in your pocket. Your route, steps and time will be saved here.</Txt>
         }
-        contentContainerStyle={{ paddingTop: safe.top + 24, paddingHorizontal: gutter, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
+        ListHeaderComponentStyle={{ backgroundColor: color.dusk, paddingTop: safe.top + 24 }}
+        style={{ backgroundColor: color.night }}
       />
       <View style={[styles.dock, { paddingBottom: safe.bottom + 16 }]}>
         {notice}
@@ -80,12 +103,12 @@ export function Home({ walks, onOpen, onStart, busy, notice }: Props) {
 }
 
 const styles = StyleSheet.create({
-  week: { paddingBottom: 28 },
-  bars: { flexDirection: 'row', gap: 8, marginTop: 24, alignItems: 'flex-end', height: BAR + 28 },
-  day: { flex: 1, alignItems: 'center', gap: 6 },
-  bar: { alignSelf: 'stretch', borderRadius: 3 },
-  letter: { fontSize: 14, lineHeight: 20, color: color.muted },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12, borderTopWidth: 1, borderTopColor: color.mist },
-  empty: { paddingTop: 20, borderTopWidth: 1, borderTopColor: color.mist, color: color.muted, maxWidth: 420 },
-  dock: { paddingHorizontal: gutter, paddingTop: 12, backgroundColor: color.paper, borderTopWidth: 1, borderTopColor: color.mist },
+  week: { gap: 4 },
+  summary: { color: color.muted, fontSize: 17, lineHeight: 23, marginTop: 8 },
+  row: {
+    flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 78, marginHorizontal: gutter,
+    borderBottomWidth: 1, borderBottomColor: color.line,
+  },
+  empty: { padding: gutter, color: color.muted, maxWidth: 440 },
+  dock: { paddingHorizontal: gutter, paddingTop: 12, backgroundColor: color.night },
 });

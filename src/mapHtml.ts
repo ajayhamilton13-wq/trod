@@ -9,16 +9,19 @@ export const mapHtml = `<!doctype html><html lang="en"><head><meta charset="utf-
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://tile.openstreetmap.org data:">
 <style>${leafletCss}
-html,body,#map{height:100%;margin:0;background:${color.mist}}
-.leaflet-tile-pane{filter:saturate(.55) contrast(.95) brightness(1.04)}
-.leaflet-control-attribution{font:11px sans-serif;color:${color.ink}}
-.leaflet-control-attribution a{color:${color.ink}}
-.pill{position:absolute;z-index:999;left:50%;transform:translateX(-50%);border:0;font:600 15px sans-serif;color:${color.ink};background:#fff;box-shadow:0 1px 5px rgba(18,49,46,.35)}
+html,body,#map{height:100%;margin:0;background:${color.dusk}}
+/* Turns OpenStreetMap's daytime map into a night one: navy ground, light blue streets, pale names. */
+.leaflet-tile-pane{filter:url(#night)}
+.leaflet-container .leaflet-control-attribution{font:11px sans-serif;color:${color.text};background:${color.night}}
+.leaflet-container .leaflet-control-attribution a{color:${color.text}}
+.pill{position:absolute;z-index:999;left:50%;transform:translateX(-50%);border:0;font:600 15px sans-serif;color:${color.night};background:${color.text};box-shadow:0 1px 6px rgba(0,0,0,.4)}
 #back{bottom:28px;min-height:44px;padding:0 18px;border-radius:22px}
 #back:active{transform:translateX(-50%) scale(.97)}
 #note{bottom:84px;width:max-content;max-width:80%;padding:8px 14px;border-radius:8px;font-weight:500;font-size:14px;text-align:center;text-wrap:balance}
 [hidden]{display:none!important}
-</style></head><body><div id="map" role="img" aria-label="Map of your walk"></div>
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="night" color-interpolation-filters="sRGB"><feColorMatrix values=".299 .587 .114 0 0 .299 .587 .114 0 0 .299 .587 .114 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues=".945 .917 .889 .860 .832 .804 .776 .747 .719 .691 .663 .576 .489 .402 .315 .227 .178 .129 .104 .078 .271"/><feFuncG type="table" tableValues=".961 .938 .916 .894 .871 .849 .827 .804 .782 .760 .737 .658 .579 .500 .420 .341 .290 .239 .206 .173 .416"/><feFuncB type="table" tableValues=".988 .976 .964 .952 .940 .927 .915 .903 .891 .879 .867 .798 .729 .660 .591 .522 .467 .412 .363 .314 .659"/></feComponentTransfer></filter></svg>
+<div id="map" role="img" aria-label="Map of your walk"></div>
 <div id="note" class="pill" role="status" hidden>The map needs data to load. Your route is still here.</div>
 <button id="back" class="pill" hidden>Back to route</button>
 <script>${leafletJs}</script><script>
@@ -28,10 +31,10 @@ html,body,#map{height:100%;margin:0;background:${color.mist}}
   map.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'\\u00a9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
     .on('tileerror',function(){note.hidden=false}).on('tileload',function(){note.hidden=true}).addTo(map);
-  var under=L.polyline([],{color:'#fff',weight:10,opacity:.95}).addTo(map);
-  var line=L.polyline([],{color:'${color.route}',weight:5}).addTo(map);
-  var start=L.circleMarker([0,0],{radius:7,color:'${color.ink}',weight:4,fillColor:'#fff',fillOpacity:1});
-  var end=L.circleMarker([0,0],{radius:9,color:'#fff',weight:3,fillColor:'${color.route}',fillOpacity:1});
+  var under=L.polyline([],{color:'${color.lamp}',weight:18,opacity:.28}).addTo(map);
+  var line=L.polyline([],{color:'${color.lamp}',weight:6}).addTo(map);
+  var start=L.circleMarker([0,0],{radius:7,color:'${color.lamp}',weight:4,fillColor:'${color.dusk}',fillOpacity:1});
+  var end=L.circleMarker([0,0],{radius:10,color:'${color.lamp}',weight:5,fillColor:'#fff',fillOpacity:1});
   var live=false,moved=false,first=true;
   function frame(){
     if(!line.getLatLngs().length)return;

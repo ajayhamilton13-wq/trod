@@ -30,21 +30,23 @@ export function Live({ onPause, onResume, onFinish, busy, notice }: Props) {
   }, [busy]);
 
   const segments = useMemo(() => toSegments(points), [points]);
-  if (!walk) return <View style={{ flex: 1, backgroundColor: color.ink }} />;
+  if (!walk) return <View style={{ flex: 1, backgroundColor: color.night }} />;
 
   const paused = walk.resumed_at === null;
   const ms = activeMs(walk, Date.now());
   const status = paused ? 'Paused' : points.length ? 'Recording' : 'Looking for GPS. Go outside if you can.';
   return (
-    <View style={{ flex: 1, backgroundColor: color.ink }}>
+    <View style={{ flex: 1, backgroundColor: color.night }}>
+      <View style={{ paddingTop: safe.top + 20, paddingHorizontal: gutter, paddingBottom: 14 }}>
+        <Txt accessibilityLiveRegion="polite" style={styles.status}>{status}</Txt>
+        <Figure size={ms < 3600000 ? 100 : 80} numberOfLines={1} adjustsFontSizeToFit style={styles.time} accessibilityLabel={`Time walking ${clock(ms)}`}>{clock(ms)}</Figure>
+      </View>
       <View style={{ flex: 1 }}><RouteMap segments={segments} live /></View>
       <View style={[styles.panel, { paddingBottom: safe.bottom + 16 }]}>
-        <Txt accessibilityLiveRegion="polite" style={styles.status}>{status}</Txt>
-        <Figure size={84} style={{ color: color.white }} accessibilityLabel={`Time walking ${clock(ms)}`}>{clock(ms)}</Figure>
         <View style={styles.stats}>
-          <Stat onInk value={walk.steps === null ? '–' : count(walk.steps)} label="Steps" />
-          <Stat onInk value={km(walk.distance_m)} label="Km" />
-          <Stat onInk value={pace(ms, walk.distance_m)} label="Min per km" />
+          <Stat value={walk.steps === null ? '–' : count(walk.steps)} label="Steps" />
+          <Stat value={km(walk.distance_m)} label="Km" />
+          <Stat value={pace(ms, walk.distance_m)} label="Min per km" />
         </View>
         {walk.steps === null && (
           <Txt style={styles.hint}>Steps are off. Allow Physical activity for Trod in your phone settings to count them next time.</Txt>
@@ -64,9 +66,10 @@ export function Live({ onPause, onResume, onFinish, busy, notice }: Props) {
 }
 
 const styles = StyleSheet.create({
-  panel: { backgroundColor: color.ink, paddingHorizontal: gutter, paddingTop: 18 },
-  status: { color: color.onInkMuted, fontFamily: font.bold },
-  stats: { flexDirection: 'row', gap: 16, marginTop: 6, marginBottom: 20 },
-  hint: { color: color.onInkMuted, fontSize: 15, marginBottom: 16 },
+  status: { color: color.lamp, fontFamily: font.bold, fontSize: 17 },
+  time: { letterSpacing: -3, marginLeft: -3 },
+  panel: { paddingHorizontal: gutter, paddingTop: 18 },
+  stats: { flexDirection: 'row', gap: 12, marginBottom: 20 },
+  hint: { color: color.muted, fontSize: 15, marginBottom: 16 },
   actions: { flexDirection: 'row', gap: 12 },
 });

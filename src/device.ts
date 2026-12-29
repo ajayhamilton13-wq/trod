@@ -69,7 +69,7 @@ export const startLocation = () =>
     foregroundService: {
       notificationTitle: 'Recording your walk',
       notificationBody: 'Open Trod to pause or finish.',
-      notificationColor: '#C2114B',
+      notificationColor: '#FFC368',
       killServiceOnDestroy: false,
     },
   });
