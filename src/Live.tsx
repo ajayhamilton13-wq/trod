@@ -5,7 +5,7 @@ import * as db from './db';
 import { syncSteps } from './recorder';
 import { RouteMap } from './RouteMap';
 import { color, font, gutter } from './theme';
-import { activeMs, clock, count, miles, pace, toSegments, type Point, type Walk } from './track';
+import { activeMs, clock, count, miles, pace, smooth, toSegments, type Point, type Walk } from './track';
 import { Button, Figure, Stat, Txt } from './ui';
 
 type Props = { onPause: () => void; onResume: () => void; onFinish: () => void; busy: boolean; notice: React.ReactNode };
@@ -29,7 +29,7 @@ export function Live({ onPause, onResume, onFinish, busy, notice }: Props) {
     return () => clearInterval(id);
   }, [busy]);
 
-  const segments = useMemo(() => toSegments(points), [points]);
+  const segments = useMemo(() => toSegments(points).map(smooth), [points]);
   if (!walk) return <View style={{ flex: 1, backgroundColor: color.night }} />;
 
   const paused = walk.resumed_at === null;

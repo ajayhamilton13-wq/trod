@@ -59,6 +59,58 @@ export function toSegments(points: Point[]): [number, number][][] {
   return out;
 }
 
+const GAP_M = 60; // farther apart than this, GPS was lost, so don't invent a bend
+
+/**
+ * Rounds a route for drawing, so bends look like bends instead of short straight cuts.
+ * Only the drawing changes: distance is always measured from the recorded points.
+ */
+export function smooth(route: [number, number][]): [number, number][] {
+  if (route.length < 3) return route;
+  const k = Math.cos((route[0][0] * Math.PI) / 180) * 111195;
+  // Work in metres, so east-west and north-south bend the same way.
+  const raw = route.map(([lat, lng]) => [(lng - route[0][1]) * k, (lat - route[0][0]) * 111195]);
+  const gap = (a: number[], b: number[]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  // Average each point lightly with its neighbours to calm GPS wobble. Ends stay put.
+  const p = raw.map((q, i) => {
+    const a = raw[i - 1];
+    const b = raw[i + 1];
+    if (!a || !b || gap(a, q) > GAP_M || gap(q, b) > GAP_M) return q;
+    return [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4];
+  });
+  const turnAt = (i: number) => {
+    if (i < 1 || i > p.length - 2) return 0;
+    const a = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]);
+    const b = Math.atan2(p[i + 1][1] - p[i][1], p[i + 1][0] - p[i][0]);
+    const d = Math.abs(b - a);
+    return Math.min(d, 2 * Math.PI - d);
+  };
+  const out = [p[0]];
+  for (let i = 0; i < p.length - 1; i++) {
+    const [b, c] = [p[i], p[i + 1]];
+    const a = p[i - 1] ?? [2 * b[0] - c[0], 2 * b[1] - c[1]];
+    const d = p[i + 2] ?? [2 * c[0] - b[0], 2 * c[1] - b[1]];
+    // Straight stretches need no extra points; tighter bends get more.
+    const parts = gap(b, c) > GAP_M ? 1 : Math.min(8, Math.max(1, Math.ceil(Math.max(turnAt(i), turnAt(i + 1)) / 0.05)));
+    // Centripetal Catmull-Rom: passes through every point without looping or overshooting.
+    const t1 = Math.sqrt(gap(a, b)) || 1e-6;
+    const t2 = t1 + (Math.sqrt(gap(b, c)) || 1e-6);
+    const t3 = t2 + (Math.sqrt(gap(c, d)) || 1e-6);
+    for (let n = 1; n < parts; n++) {
+      const t = t1 + ((t2 - t1) * n) / parts;
+      const mix = (u: number[], v: number[], from: number, to: number) =>
+        [0, 1].map((x) => (u[x] * (to - t) + v[x] * (t - from)) / (to - from));
+      const ab = mix(a, b, 0, t1);
+      const bc = mix(b, c, t1, t2);
+      const cd = mix(c, d, t2, t3);
+      out.push(mix(mix(ab, bc, 0, t2), mix(bc, cd, t1, t3), t1, t2));
+    }
+    out.push(c);
+  }
+  const round = (v: number) => Math.round(v * 1e7) / 1e7; // about 1 cm
+  return out.map(([x, y]) => [round(route[0][0] + y / 111195), round(route[0][1] + x / k)]);
+}
+
 /** The route drawn as an SVG path that fits a size x size box. */
 export function routePath(points: Point[], size: number, pad = 5): string {
   if (points.length < 2) return '';

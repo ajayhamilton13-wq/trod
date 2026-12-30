@@ -136,6 +136,35 @@ test('only one walk can be active, and deleting removes its route', async () => 
   assert.equal(db.pointsOf(id).length, 0);
 });
 
+// A quarter circle of road, 60 m radius, with a point about every 6 m.
+const at = (x: number, y: number): [number, number] => [LAT + y * metre, LNG + (x * metre) / Math.cos((LAT * Math.PI) / 180)];
+const bend = Array.from({ length: 16 }, (_, i) => at(60 * Math.cos((i * Math.PI) / 30), 60 * Math.sin((i * Math.PI) / 30)));
+const ll = ([lat, lng]: [number, number]) => ({ lat, lng });
+const sharpest = (r: [number, number][]) => Math.max(...r.slice(1, -1).map((q, i) => {
+  const h = (a: number[], b: number[]) => Math.atan2(b[0] - a[0], (b[1] - a[1]) * Math.cos((LAT * Math.PI) / 180));
+  const d = Math.abs(h(q, r[i + 2]) - h(r[i], q));
+  return Math.min(d, 2 * Math.PI - d);
+}));
+
+test('bends are drawn as curves that stay on the road', () => {
+  const drawn = T.smooth(bend);
+  assert.ok(sharpest(drawn) < sharpest(bend) * 0.8);
+  assert.deepEqual(drawn[0].map((v) => v.toFixed(5)), bend[0].map((v) => v.toFixed(5)));
+  for (const q of drawn) assert.ok(Math.abs(T.metresBetween(ll(q), { lat: LAT, lng: LNG }) - 60) < 0.8);
+});
+
+test('smoothing keeps corners close, straight roads light and lost GPS straight', () => {
+  const corner = [0, 6, 12, 18, 24].map((x) => at(x, 0)).concat([6, 12, 18, 24].map((y) => at(24, y)));
+  const near = Math.min(...T.smooth(corner).map((q) => T.metresBetween(ll(q), ll(at(24, 0)))));
+  assert.ok(near < 3, String(near));
+  const straight = Array.from({ length: 500 }, (_, i) => at(i * 5, 0));
+  assert.equal(T.smooth(straight).length, 500);
+  assert.equal(T.smooth([at(0, 0), at(5, 3), at(200, 0)]).length <= 11, true);
+  const same = T.smooth([at(0, 0), at(0, 0), at(5, 5), at(5, 5)]);
+  assert.ok(same.flat().every(Number.isFinite));
+  assert.deepEqual(T.smooth([]), []);
+});
+
 test('formatting', () => {
   assert.equal(T.clock(59_000), '00:59');
   assert.equal(T.clock(3_725_000), '1:02:05');

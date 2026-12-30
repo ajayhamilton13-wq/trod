@@ -31,8 +31,8 @@ html,body,#map{height:100%;margin:0;background:${color.dusk}}
   map.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'\\u00a9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
     .on('tileerror',function(){note.hidden=false}).on('tileload',function(){note.hidden=true}).addTo(map);
-  var under=L.polyline([],{color:'${color.lamp}',weight:18,opacity:.28}).addTo(map);
-  var line=L.polyline([],{color:'${color.lamp}',weight:6}).addTo(map);
+  var under=L.polyline([],{color:'${color.lamp}',weight:18,opacity:.28,smoothFactor:.3}).addTo(map);
+  var line=L.polyline([],{color:'${color.lamp}',weight:6,smoothFactor:.3}).addTo(map);
   var start=L.circleMarker([0,0],{radius:7,color:'${color.lamp}',weight:4,fillColor:'${color.dusk}',fillOpacity:1});
   var end=L.circleMarker([0,0],{radius:10,color:'${color.lamp}',weight:5,fillColor:'#fff',fillOpacity:1});
   var live=false,moved=false,first=true;

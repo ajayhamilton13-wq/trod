@@ -4,13 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as db from './db';
 import { RouteMap } from './RouteMap';
 import { color, gutter } from './theme';
-import { clock, count, dayName, miles, pace, timeOfDay, toSegments } from './track';
+import { clock, count, dayName, miles, pace, smooth, timeOfDay, toSegments } from './track';
 import { Button, Figure, Stat, Txt } from './ui';
 
 export function Detail({ id, onBack, onDelete }: { id: number; onBack: () => void; onDelete: () => void }) {
   const safe = useSafeAreaInsets();
   const walk = useMemo(() => db.getWalk(id), [id]);
-  const segments = useMemo(() => toSegments(db.pointsOf(id)), [id]);
+  const segments = useMemo(() => toSegments(db.pointsOf(id)).map(smooth), [id]);
   const [asking, setAsking] = useState(false);
   if (!walk) return <View style={{ flex: 1, backgroundColor: color.night }} />;
   return (
