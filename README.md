@@ -8,6 +8,7 @@ Walks are stored on the phone, with no account, server or API key. If the phone'
 - `src/track.ts` holds the maths: filtering bad GPS, distance, pace, weekly totals.
 - `modules/step-counter` reads the phone's hardware step counter, including in the background.
 - `src/RouteMap.tsx` draws the route on OpenStreetMap. Viewing the map sends OpenStreetMap the map squares being viewed, never the walk itself.
+- `src/streetMap.ts` and `src/roads.ts` move a finished walk onto the streets. Street shapes come from OpenFreeMap as map squares, and the matching happens on the phone.
 - `*.web.ts(x)` files are stand-ins with sample walks, used only for `npm run web`.
 
 ## Commands

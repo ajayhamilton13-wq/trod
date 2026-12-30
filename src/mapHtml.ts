@@ -29,13 +29,19 @@ html,body,#map{height:100%;margin:0;background:${color.dusk}}
   var note=document.getElementById('note'),back=document.getElementById('back');
   var map=L.map('map',{zoomControl:false}).setView([18.11,-77.3],9);
   map.attributionControl.setPrefix(false);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'\\u00a9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'\\u00a9 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> \\u00a9 <a href="https://openmaptiles.org/">OpenMapTiles</a>'})
     .on('tileerror',function(){note.hidden=false}).on('tileload',function(){note.hidden=true}).addTo(map);
-  var under=L.polyline([],{color:'${color.lamp}',weight:18,opacity:.28,smoothFactor:.3}).addTo(map);
-  var line=L.polyline([],{color:'${color.lamp}',weight:6,smoothFactor:.3}).addTo(map);
+  var under=L.polyline([],{color:'${color.lamp}',weight:18,opacity:.28,smoothFactor:0}).addTo(map);
+  var line=L.polyline([],{color:'${color.lamp}',weight:6,smoothFactor:0}).addTo(map);
   var start=L.circleMarker([0,0],{radius:7,color:'${color.lamp}',weight:4,fillColor:'${color.dusk}',fillOpacity:1});
   var end=L.circleMarker([0,0],{radius:10,color:'${color.lamp}',weight:5,fillColor:'#fff',fillOpacity:1});
   var live=false,moved=false,first=true;
+  // Wide enough to cover a street at every zoom.
+  function widen(){
+    var z=map.getZoom(),w=z>=19?22:z>=18?17:z>=17?13:z>=16?9:6;
+    line.setStyle({weight:w});under.setStyle({weight:w+10});
+  }
+  map.on('zoomend',widen);
   function frame(){
     if(!line.getLatLngs().length)return;
     if(live)map.setView(end.getLatLng(),first?17:map.getZoom(),{animate:!first});
@@ -52,6 +58,7 @@ html,body,#map{height:100%;margin:0;background:${color.dusk}}
     start.setLatLng(segs[0][0]).addTo(map);
     end.setLatLng(last[last.length-1]).addTo(map);
     if(!moved)frame();
+    widen();
   };
 })();
 </script></body></html>`;

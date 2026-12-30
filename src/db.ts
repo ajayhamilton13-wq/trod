@@ -27,6 +27,11 @@ db.execSync(`
   CREATE INDEX IF NOT EXISTS points_by_walk ON points (walk_id, t);
 `);
 
+// Added in 1.2: the route after it was lined up with the streets, or null until that's done.
+if (!db.getAllSync<{ name: string }>('PRAGMA table_info(walks)').some((c) => c.name === 'streets')) {
+  db.execSync('ALTER TABLE walks ADD COLUMN streets TEXT');
+}
+
 export const activeWalk = () => db.getFirstSync<Walk>('SELECT * FROM walks WHERE ended_at IS NULL');
 export const getWalk = (id: number) => db.getFirstSync<Walk>('SELECT * FROM walks WHERE id = ?', id);
 export const finishedWalks = () =>
@@ -53,5 +58,12 @@ export function saveWalk(w: Walk) {
     w.ended_at, w.active_ms, w.resumed_at, w.steps, w.last_raw, w.seg, w.id,
   );
 }
+
+export function streetRoute(id: number): [number, number][][] | null {
+  const row = db.getFirstSync<{ streets: string | null }>('SELECT streets FROM walks WHERE id = ?', id);
+  return row?.streets ? JSON.parse(row.streets) : null;
+}
+export const saveStreetRoute = (id: number, route: [number, number][][]) =>
+  void db.runSync('UPDATE walks SET streets = ? WHERE id = ?', JSON.stringify(route), id);
 
 export const deleteWalk = (id: number) => void db.runSync('DELETE FROM walks WHERE id = ?', id);

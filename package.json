@@ -33,7 +33,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node --import tsx --import ./tests/hooks.mjs --test tests/walk.test.ts",
+    "test": "node --import tsx --import ./tests/hooks.mjs --test tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "private": true

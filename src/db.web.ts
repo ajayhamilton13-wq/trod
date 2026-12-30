@@ -19,6 +19,9 @@ export function addPoint(id: number, p: Point, metres: number) {
   walks = walks.map((w) => (w.id === id ? { ...w, distance_m: w.distance_m + metres } : w));
 }
 export const saveWalk = (w: Walk) => { walks = walks.map((x) => (x.id === w.id ? { ...w, distance_m: x.distance_m } : x)); };
+const streets: Record<number, [number, number][][]> = {};
+export const streetRoute = (id: number) => streets[id] ?? null;
+export const saveStreetRoute = (id: number, route: [number, number][][]) => { streets[id] = route; };
 export const deleteWalk = (id: number) => { walks = walks.filter((w) => w.id !== id); delete points[id]; };
 
 const shapes: [number, number][][] = [

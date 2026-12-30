@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as db from './db';
 import { RouteMap } from './RouteMap';
+import { lockToStreets } from './streetMap';
 import { color, gutter } from './theme';
 import { clock, count, dayName, miles, pace, smooth, timeOfDay, toSegments } from './track';
 import { Button, Figure, Stat, Txt } from './ui';
@@ -10,7 +11,23 @@ import { Button, Figure, Stat, Txt } from './ui';
 export function Detail({ id, onBack, onDelete }: { id: number; onBack: () => void; onDelete: () => void }) {
   const safe = useSafeAreaInsets();
   const walk = useMemo(() => db.getWalk(id), [id]);
-  const segments = useMemo(() => toSegments(db.pointsOf(id)).map(smooth), [id]);
+  const recorded = useMemo(() => toSegments(db.pointsOf(id)), [id]);
+  const [onStreets, setOnStreets] = useState(() => db.streetRoute(id));
+  const [failed, setFailed] = useState(false);
+  const segments = useMemo(() => onStreets ?? recorded.map(smooth), [onStreets, recorded]);
+
+  // Done once per walk, then kept. Older walks get it the first time they're opened.
+  useEffect(() => {
+    if (onStreets || !recorded.length) return;
+    let open = true;
+    lockToStreets(recorded)
+      .then((route) => {
+        db.saveStreetRoute(id, route);
+        if (open) setOnStreets(route);
+      })
+      .catch(() => open && setFailed(true));
+    return () => { open = false; };
+  }, [id, onStreets, recorded]);
   const [asking, setAsking] = useState(false);
   if (!walk) return <View style={{ flex: 1, backgroundColor: color.night }} />;
   return (
@@ -24,6 +41,11 @@ export function Detail({ id, onBack, onDelete }: { id: number; onBack: () => voi
       </View>
       <View style={[styles.panel, { paddingBottom: safe.bottom + 16 }]}>
         <Txt style={{ color: color.muted }}>{dayName(walk.started_at, Date.now())}, {timeOfDay(walk.started_at)}</Txt>
+        {recorded.length > 0 && !onStreets && (
+          <Txt accessibilityLiveRegion="polite" style={{ color: color.muted }}>
+            {failed ? "Couldn't load the streets, so this is your GPS line. Open this walk again with data on." : 'Lining your route up with the streets…'}
+          </Txt>
+        )}
         <Figure size={52} accessibilityRole="header">{miles(walk.distance_m)} miles</Figure>
         <View style={styles.stats}>
           <Stat value={walk.steps === null ? '–' : count(walk.steps)} label="Steps" />
